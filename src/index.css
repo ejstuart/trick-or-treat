@@ -11,14 +11,8 @@
   --color-treat-dark: #5FA319;
 
   /* Custom animations */
-  --animate-spin-wheel: spin-wheel 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
   --animate-flip-card: flip-card 0.6s ease-in-out;
   --animate-bounce-in: bounce-in 0.5s ease-out;
-}
-
-@keyframes spin-wheel {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(var(--rotation, 360deg)); }
 }
 
 @keyframes flip-card {
@@ -32,10 +26,40 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Custom utility classes for 3D transforms */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-in;
+}
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
+
+  /* Custom color variables for SVG fills */
+  --color-trick: #9333EA;
+  --color-treat: #FF6B00;
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);

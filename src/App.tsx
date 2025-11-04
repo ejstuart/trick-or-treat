@@ -1,65 +1,60 @@
-import { useState } from 'react'
 import './App.css'
+import { useEffect, useState } from 'react'
+import { useAppSelector, useAppDispatch } from './store/hooks'
+import Spinner from './components/Spinner/Spinner'
+import { initDatabase } from './utils/database'
+import { loadItemsFromDB } from './store/slices/gameSlice'
 
 function App() {
-  const [setupComplete, setSetupComplete] = useState(false)
+  const dispatch = useAppDispatch()
+  const { isLoading, error } = useAppSelector((state) => state.game)
+  const [dbInitialized, setDbInitialized] = useState(false)
+
+  useEffect(() => {
+    // Initialize database and load items on app mount
+    const initApp = async () => {
+      try {
+        await initDatabase()
+        setDbInitialized(true)
+        dispatch(loadItemsFromDB())
+      } catch (err) {
+        console.error('Failed to initialize app:', err)
+      }
+    }
+
+    initApp()
+  }, [dispatch])
+
+  if (!dbInitialized || isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-500 to-purple-700 flex items-center justify-center">
+        <div className="text-white text-2xl">
+          🎃 Loading Trick or Treat...
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-500 to-purple-700 flex items-center justify-center">
+        <div className="text-white text-xl text-center p-8">
+          <p className="mb-4">❌ Error: {error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-white text-gray-800 px-6 py-3 rounded-lg font-bold hover:scale-105 transition-transform"
+          >
+            Reload App
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-500 to-purple-700 flex items-center justify-center p-4">
-      <div className="max-w-4xl w-full">
-        {!setupComplete ? (
-          <div className="bg-white rounded-2xl shadow-2xl p-8 animate-bounce-in">
-            <h1 className="text-5xl font-bold text-center mb-8 bg-gradient-to-r from-trick to-treat bg-clip-text text-transparent">
-              Trick or Treat Spinner
-            </h1>
-            <p className="text-xl text-center text-gray-700 mb-8">
-              Configure your tricks and treats to get started!
-            </p>
-
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-semibold text-trick mb-4">Tricks</h2>
-                <div className="space-y-2">
-                  <input
-                    type="text"
-                    placeholder="Enter a trick..."
-                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 focus:border-trick focus:outline-none transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-semibold text-treat mb-4">Treats</h2>
-                <div className="space-y-2">
-                  <input
-                    type="text"
-                    placeholder="Enter a treat..."
-                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-300 focus:border-treat focus:outline-none transition-colors"
-                  />
-                </div>
-              </div>
-
-              <button
-                onClick={() => setSetupComplete(true)}
-                className="w-full bg-gradient-to-r from-trick to-treat text-white font-bold py-4 px-8 rounded-lg hover:scale-105 active:scale-95 transition-transform shadow-lg"
-              >
-                Start Spinning!
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="text-center">
-            <h1 className="text-6xl font-bold text-white mb-8">
-              Ready to Spin!
-            </h1>
-            <button
-              onClick={() => setSetupComplete(false)}
-              className="bg-white text-purple-700 font-bold py-3 px-6 rounded-lg hover:scale-105 transition-transform"
-            >
-              Back to Setup
-            </button>
-          </div>
-        )}
+    <div className="min-h-screen bg-gradient-to-br from-orange-500 to-purple-700 flex justify-center pt-8 px-4 pb-4">
+      <div className="w-full">
+        <Spinner />
       </div>
     </div>
   )
